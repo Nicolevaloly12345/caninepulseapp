@@ -1,0 +1,389 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitive Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(ownerId) {
+      return isVerifiedUser() && request.auth.uid == ownerId;
+    }
+
+    function isStringListBounded(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+
+    function isSourceListBounded(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is map);
+    }
+
+    // Validation Blueprints
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'photoURL',
+          'preferredClinicName',
+          'preferredClinicPhone',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 120
+        && (!('email' in data) || (data.email is string && data.email.size() <= 200))
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && (!('preferredClinicName' in data) || (data.preferredClinicName is string && data.preferredClinicName.size() <= 140))
+        && (!('preferredClinicPhone' in data) || (data.preferredClinicPhone is string && data.preferredClinicPhone.size() <= 40))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDogProfile(data, dogId) {
+      return data.keys().hasAll([
+          'id',
+          'ownerId',
+          'name',
+          'breed',
+          'ageYears',
+          'weightKg',
+          'sex',
+          'neutered',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerId',
+          'name',
+          'breed',
+          'ageYears',
+          'weightKg',
+          'sex',
+          'neutered',
+          'allergies',
+          'medications',
+          'microchipId',
+          'vetClinicName',
+          'vetClinicPhone',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.id is string
+        && data.id == dogId
+        && isValidId(data.id)
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 80
+        && data.breed is string
+        && data.breed.size() >= 1
+        && data.breed.size() <= 100
+        && data.ageYears is number
+        && data.ageYears >= 0
+        && data.ageYears <= 35
+        && data.weightKg is number
+        && data.weightKg > 0
+        && data.weightKg <= 150
+        && data.sex in ['male', 'female', 'unknown']
+        && data.neutered is bool
+        && (!('allergies' in data) || (data.allergies is string && data.allergies.size() <= 500))
+        && (!('medications' in data) || (data.medications is string && data.medications.size() <= 500))
+        && (!('microchipId' in data) || (data.microchipId is string && data.microchipId.size() <= 64))
+        && (!('vetClinicName' in data) || (data.vetClinicName is string && data.vetClinicName.size() <= 140))
+        && (!('vetClinicPhone' in data) || (data.vetClinicPhone is string && data.vetClinicPhone.size() <= 40))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidHealthAssessment(data, assessmentId) {
+      return data.keys().hasAll([
+          'id',
+          'ownerId',
+          'dogId',
+          'dogName',
+          'triageLevel',
+          'howDogFeels',
+          'illnessPossibilities',
+          'visualObservations',
+          'limitationsFromPhoto',
+          'imageQualityStatus',
+          'imageQualityNotes',
+          'actionableDo',
+          'actionableAvoid',
+          'vetQuestions',
+          'emergencySteps',
+          'verifiedSources',
+          'comfortScore',
+          'energyScore',
+          'appetiteScore',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerId',
+          'dogId',
+          'dogName',
+          'triageLevel',
+          'howDogFeels',
+          'illnessPossibilities',
+          'visualObservations',
+          'limitationsFromPhoto',
+          'imageQualityStatus',
+          'imageQualityNotes',
+          'actionableDo',
+          'actionableAvoid',
+          'vetQuestions',
+          'emergencySteps',
+          'verifiedSources',
+          'comfortScore',
+          'energyScore',
+          'appetiteScore',
+          'ownerNotes',
+          'imageThumbnailDataUrl',
+          'createdAt'
+        ])
+        && data.id is string
+        && data.id == assessmentId
+        && isValidId(data.id)
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.dogId is string
+        && isValidId(data.dogId)
+        && data.dogName is string
+        && data.dogName.size() >= 1
+        && data.dogName.size() <= 80
+        && data.triageLevel in ['routine', 'monitor', 'urgent_vet', 'emergency_now']
+        && data.howDogFeels is string
+        && data.howDogFeels.size() >= 1
+        && data.howDogFeels.size() <= 2000
+        && data.illnessPossibilities is string
+        && data.illnessPossibilities.size() >= 1
+        && data.illnessPossibilities.size() <= 2500
+        && isStringListBounded(data.visualObservations, 12)
+        && isStringListBounded(data.limitationsFromPhoto, 10)
+        && data.imageQualityStatus in ['clear', 'moderate', 'low_quality']
+        && data.imageQualityNotes is string
+        && data.imageQualityNotes.size() <= 600
+        && isStringListBounded(data.actionableDo, 12)
+        && isStringListBounded(data.actionableAvoid, 12)
+        && isStringListBounded(data.vetQuestions, 12)
+        && isStringListBounded(data.emergencySteps, 12)
+        && isSourceListBounded(data.verifiedSources, 12)
+        && data.comfortScore is number
+        && data.comfortScore >= 1
+        && data.comfortScore <= 10
+        && data.energyScore is number
+        && data.energyScore >= 1
+        && data.energyScore <= 10
+        && data.appetiteScore is number
+        && data.appetiteScore >= 1
+        && data.appetiteScore <= 10
+        && (!('ownerNotes' in data) || (data.ownerNotes is string && data.ownerNotes.size() <= 1000))
+        && (!('imageThumbnailDataUrl' in data) || (data.imageThumbnailDataUrl is string && data.imageThumbnailDataUrl.size() <= 250000))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidHealthLog(data, logId) {
+      return data.keys().hasAll([
+          'id',
+          'ownerId',
+          'dogId',
+          'recordedDate',
+          'comfortScore',
+          'energyScore',
+          'appetiteScore',
+          'hydrationStatus',
+          'sourceType',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerId',
+          'dogId',
+          'recordedDate',
+          'comfortScore',
+          'energyScore',
+          'appetiteScore',
+          'hydrationStatus',
+          'weightKg',
+          'symptomsSummary',
+          'notes',
+          'sourceType',
+          'assessmentId',
+          'createdAt'
+        ])
+        && data.id is string
+        && data.id == logId
+        && isValidId(data.id)
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.dogId is string
+        && isValidId(data.dogId)
+        && data.recordedDate is string
+        && data.recordedDate.size() == 10
+        && data.recordedDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.comfortScore is number
+        && data.comfortScore >= 1
+        && data.comfortScore <= 10
+        && data.energyScore is number
+        && data.energyScore >= 1
+        && data.energyScore <= 10
+        && data.appetiteScore is number
+        && data.appetiteScore >= 1
+        && data.appetiteScore <= 10
+        && data.hydrationStatus in ['normal', 'reduced', 'excessive', 'unknown']
+        && data.sourceType in ['photo_triage', 'daily_checkin']
+        && (!('weightKg' in data) || (data.weightKg is number && data.weightKg > 0 && data.weightKg <= 150))
+        && (!('symptomsSummary' in data) || (data.symptomsSummary is string && data.symptomsSummary.size() <= 300))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 800))
+        && (!('assessmentId' in data) || (data.assessmentId is string && isValidId(data.assessmentId)))
+        && data.createdAt is timestamp;
+    }
+
+    // Collection: /users/{userId}
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'email',
+          'photoURL',
+          'preferredClinicName',
+          'preferredClinicPhone',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Collection: /dogs/{dogId}
+    match /dogs/{dogId} {
+      allow get: if isValidId(dogId) && isOwner(existing().ownerId);
+      allow list: if isVerifiedUser() && existing().ownerId == request.auth.uid;
+      allow create: if isValidId(dogId)
+        && isVerifiedUser()
+        && isValidDogProfile(incoming(), dogId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(dogId)
+        && isOwner(existing().ownerId)
+        && isValidDogProfile(incoming(), dogId)
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'breed',
+          'ageYears',
+          'weightKg',
+          'sex',
+          'neutered',
+          'allergies',
+          'medications',
+          'microchipId',
+          'vetClinicName',
+          'vetClinicPhone',
+          'notes',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(dogId) && isOwner(existing().ownerId);
+    }
+
+    // Collection: /assessments/{assessmentId}
+    match /assessments/{assessmentId} {
+      allow get: if isValidId(assessmentId) && isOwner(existing().ownerId);
+      allow list: if isVerifiedUser() && existing().ownerId == request.auth.uid;
+      allow create: if isValidId(assessmentId)
+        && isVerifiedUser()
+        && isValidHealthAssessment(incoming(), assessmentId)
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/dogs/$(incoming().dogId))
+        && get(/databases/$(database)/documents/dogs/$(incoming().dogId)).data.ownerId == request.auth.uid;
+      allow update: if isValidId(assessmentId)
+        && isOwner(existing().ownerId)
+        && isValidHealthAssessment(incoming(), assessmentId)
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().dogId == existing().dogId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['ownerNotes']);
+      allow delete: if isValidId(assessmentId) && isOwner(existing().ownerId);
+    }
+
+    // Collection: /healthLogs/{logId}
+    match /healthLogs/{logId} {
+      allow get: if isValidId(logId) && isOwner(existing().ownerId);
+      allow list: if isVerifiedUser() && existing().ownerId == request.auth.uid;
+      allow create: if isValidId(logId)
+        && isVerifiedUser()
+        && isValidHealthLog(incoming(), logId)
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/dogs/$(incoming().dogId))
+        && get(/databases/$(database)/documents/dogs/$(incoming().dogId)).data.ownerId == request.auth.uid;
+      allow update: if isValidId(logId)
+        && isOwner(existing().ownerId)
+        && isValidHealthLog(incoming(), logId)
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().dogId == existing().dogId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'comfortScore',
+          'energyScore',
+          'appetiteScore',
+          'hydrationStatus',
+          'weightKg',
+          'symptomsSummary',
+          'notes'
+        ]);
+      allow delete: if isValidId(logId) && isOwner(existing().ownerId);
+    }
+  }
+}

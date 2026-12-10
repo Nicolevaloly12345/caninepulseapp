@@ -1,0 +1,335 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated dog owner profile and default veterinary clinic contact information.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "preferredClinicName": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "preferredClinicPhone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "DogProfile": {
+      "title": "DogProfile",
+      "description": "Individual canine patient profile owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "breed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "ageYears": {
+          "type": "number"
+        },
+        "weightKg": {
+          "type": "number"
+        },
+        "sex": {
+          "type": "string",
+          "enum": ["male", "female", "unknown"]
+        },
+        "neutered": {
+          "type": "boolean"
+        },
+        "allergies": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "medications": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "microchipId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "vetClinicName": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "vetClinicPhone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "name", "breed", "ageYears", "weightKg", "sex", "neutered", "createdAt", "updatedAt"]
+    },
+    "HealthAssessment": {
+      "title": "HealthAssessment",
+      "description": "Saved photo-based canine health triage record grounded in verified veterinary sources.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dogId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dogName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "triageLevel": {
+          "type": "string",
+          "enum": ["routine", "monitor", "urgent_vet", "emergency_now"]
+        },
+        "howDogFeels": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "illnessPossibilities": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2500
+        },
+        "visualObservations": {
+          "type": "array"
+        },
+        "limitationsFromPhoto": {
+          "type": "array"
+        },
+        "imageQualityStatus": {
+          "type": "string",
+          "enum": ["clear", "moderate", "low_quality"]
+        },
+        "imageQualityNotes": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "actionableDo": {
+          "type": "array"
+        },
+        "actionableAvoid": {
+          "type": "array"
+        },
+        "vetQuestions": {
+          "type": "array"
+        },
+        "emergencySteps": {
+          "type": "array"
+        },
+        "verifiedSources": {
+          "type": "array"
+        },
+        "comfortScore": {
+          "type": "number"
+        },
+        "energyScore": {
+          "type": "number"
+        },
+        "appetiteScore": {
+          "type": "number"
+        },
+        "ownerNotes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "imageThumbnailDataUrl": {
+          "type": "string",
+          "maxLength": 250000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "dogId",
+        "dogName",
+        "triageLevel",
+        "howDogFeels",
+        "illnessPossibilities",
+        "imageQualityStatus",
+        "comfortScore",
+        "energyScore",
+        "appetiteScore",
+        "createdAt"
+      ]
+    },
+    "HealthLog": {
+      "title": "HealthLog",
+      "description": "Longitudinal daily or assessment-linked canine wellness metrics for trend tracking.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dogId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recordedDate": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "maxLength": 10
+        },
+        "comfortScore": {
+          "type": "number"
+        },
+        "energyScore": {
+          "type": "number"
+        },
+        "appetiteScore": {
+          "type": "number"
+        },
+        "hydrationStatus": {
+          "type": "string",
+          "enum": ["normal", "reduced", "excessive", "unknown"]
+        },
+        "weightKg": {
+          "type": "number"
+        },
+        "symptomsSummary": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "sourceType": {
+          "type": "string",
+          "enum": ["photo_triage", "daily_checkin"]
+        },
+        "assessmentId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "dogId",
+        "recordedDate",
+        "comfortScore",
+        "energyScore",
+        "appetiteScore",
+        "hydrationStatus",
+        "sourceType",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private owner profile and clinic preferences, accessible strictly by the owning authenticated user."
+    },
+    "/dogs/{dogId}": {
+      "schema": {
+        "$ref": "#/entities/DogProfile"
+      },
+      "description": "Canine patient profiles owned by the authenticated user."
+    },
+    "/assessments/{assessmentId}": {
+      "schema": {
+        "$ref": "#/entities/HealthAssessment"
+      },
+      "description": "Saved photo triage assessments linked to a specific dog and owner."
+    },
+    "/healthLogs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/HealthLog"
+      },
+      "description": "Longitudinal wellness and metric check-ins for trend tracking."
+    }
+  }
+}

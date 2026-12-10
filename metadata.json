@@ -1,0 +1,6 @@
+{
+  "name": "CaninePulse",
+  "description": "Installable canine wellness triage, bad-quality photo analysis, emergency veterinary guidance, vet-ready PDF reports, and long-term health trend tracking grounded in verified veterinary sources.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
